@@ -42,9 +42,9 @@ export function ModelsStep({ modelReady, onModelReady, onSkip }: ModelsStepProps
       return mapped;
     } catch (err) {
       if (err instanceof ModelsConfigError && err.kind === 'server') {
-        setError(t('Sidecar backend error — quit Clutch (Cmd+Q) and reopen the app.'));
+        setError(t('Sidecar backend error — quit Clutch and reopen the app.'));
       } else if (err instanceof ModelsConfigError && err.kind === 'unauthorized') {
-        setError(t('Sidecar session expired — quit Clutch (Cmd+Q) and reopen the app.'));
+        setError(t('Sidecar session expired — quit Clutch and reopen the app.'));
       } else {
         setError(t('Cannot reach Clutch sidecar'));
       }

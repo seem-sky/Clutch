@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, Loader2, RefreshCw } from 'lucide-react';
 import { isTauri } from '@tauri-apps/api/core';
 
-import { useLanguage } from '../../LanguageContext';
+import {
+  onboardingEnvHintKey,
+  onboardingEnvHintSkipped,
+  onboardingEnvLabelKey,
+} from '../../../i18n/onboardingI18nKeys';
 import { pollHealth } from '../../../services/onboardingApi';
 import {
   runEnvironmentChecks,
@@ -10,47 +14,12 @@ import {
   type EnvRequirementId,
   type EnvRequirementResult,
 } from '../../../services/environmentCheck';
+import { useLanguage } from '../../LanguageContext';
 import { BTN_GHOST } from '../../ui/buttonStyles';
 
 interface WelcomeStepProps {
   onHealthyChange: (healthy: boolean) => void;
 }
-
-const REQUIREMENT_LABELS: Record<EnvRequirementId, string> = {
-  macos: 'macOS 14+ recommended',
-  arch: 'Apple Silicon recommended for local models',
-  disk: '~500 MB disk space for app data',
-  network: 'Network required for cloud LLM providers',
-  gatekeeper: 'Unsigned DMG: allow in System Settings if macOS blocks launch',
-};
-
-const ENV_HINTS: Record<EnvRequirementId, Record<EnvCheckTier, string>> = {
-  macos: {
-    ok: 'Your macOS version meets our recommendation.',
-    warn: 'Older macOS detected — you can still use Clutch, but it is less tested on this version.',
-    info: 'Could not verify macOS version (common on recent Macs). macOS 14+ is recommended.',
-  },
-  arch: {
-    ok: 'Apple Silicon — best experience for local models like Ollama.',
-    warn: 'Intel Mac detected — local models may run slower; cloud models and CLI tools work normally.',
-    info: 'Could not detect chip type. Local model speed depends on your hardware.',
-  },
-  disk: {
-    ok: 'Enough storage available for app data.',
-    warn: 'Low storage — saving workspace or preferences may fail. Free up ~500 MB.',
-    info: 'Could not measure free disk space. Please keep ~500 MB available.',
-  },
-  network: {
-    ok: 'Online — you can configure cloud LLM providers.',
-    warn: 'Offline or no internet — skip cloud models and use a local CLI instead.',
-    info: 'Network status unknown.',
-  },
-  gatekeeper: {
-    ok: 'Clutch is running — Gatekeeper step passed.',
-    warn: '—',
-    info: 'Install from Clutch.app. If macOS blocks launch, see INSTALL.md.',
-  },
-};
 
 function tierIcon(tier: EnvCheckTier) {
   if (tier === 'ok') {
@@ -61,7 +30,6 @@ function tierIcon(tier: EnvCheckTier) {
   }
   return <Info className="h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden />;
 }
-
 function tierRowClass(tier: EnvCheckTier): string {
   if (tier === 'ok') return 'border-emerald-100 bg-emerald-50/40';
   if (tier === 'warn') return 'border-amber-100 bg-amber-50/50';
@@ -77,8 +45,9 @@ function EnvRequirementRow({
   tier: EnvCheckTier;
   t: (key: string) => string;
 }) {
-  const hintKey = ENV_HINTS[id][tier];
-  if (hintKey === '—') return null;
+  if (onboardingEnvHintSkipped(id, tier)) return null;
+  const hintKey = onboardingEnvHintKey(id, tier);
+  if (!hintKey) return null;
   return (
     <li
       className={`rounded-lg border px-2.5 py-2 space-y-0.5 ${tierRowClass(tier)}`}
@@ -87,9 +56,9 @@ function EnvRequirementRow({
     >
       <div className="flex items-start gap-2">
         {tierIcon(tier)}
-        <span className="font-medium text-neutral-800 leading-snug">{t(REQUIREMENT_LABELS[id])}</span>
+        <span className="font-medium text-neutral-800 leading-snug">{t(onboardingEnvLabelKey(id))}</span>
       </div>
-      <p className="pl-5 text-[10px] text-neutral-600 leading-relaxed">{hintKey ? t(hintKey) : null}</p>
+      <p className="pl-5 text-[10px] text-neutral-600 leading-relaxed">{t(hintKey)}</p>
     </li>
   );
 }

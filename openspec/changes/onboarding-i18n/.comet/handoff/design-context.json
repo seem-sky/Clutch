@@ -1,0 +1,14 @@
+{
+  "change": "onboarding-i18n",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "de5ba54302d68cae77038970481d5e9c5b3a0854ac3067bc4e4513ad37ac402f",
+  "files": [
+    { "path": "openspec/changes/onboarding-i18n/proposal.md", "sha256": "b85216eeb8074a8596d35b4048c82461456ef1f863b19e404a4dc34870aec6a6" },
+    { "path": "openspec/changes/onboarding-i18n/design.md", "sha256": "d00f60f0e3cd43e1b4e3006960d8b0cb9b6121219cbf91e20abbfd01b0e8794a" },
+    { "path": "openspec/changes/onboarding-i18n/tasks.md", "sha256": "142e5b2ceffbe97f47c5393d4a7f412f56badd6cfc74b88370e085de174816ee" },
+    { "path": "openspec/changes/onboarding-i18n/specs/onboarding-i18n/spec.md", "sha256": "a9d5c1da1807d4def6b66b9fe4dcaa14e64cbbe9166cad7beeaf1f09b927e9f7" }
+  ]
+}

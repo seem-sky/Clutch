@@ -4,11 +4,16 @@ import {
   isAppleSiliconArch,
   isIntelArch,
   isMacPlatform,
+  isWindowsPlatform,
   parseMacOsMajorFromUa,
+  parseWindowsMajorFromUa,
   tierForArch,
+  tierForArchWindows,
   tierForDiskEstimate,
   tierForGatekeeper,
   tierForMacOs,
+  tierForSmartScreen,
+  tierForWindows,
 } from './environmentCheck';
 
 describe('environmentCheck', () => {
@@ -52,5 +57,32 @@ describe('environmentCheck', () => {
   it('tiers gatekeeper', () => {
     expect(tierForGatekeeper(true)).toBe('ok');
     expect(tierForGatekeeper(false)).toBe('info');
+  });
+
+  it('detects windows platform', () => {
+    expect(isWindowsPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe(true);
+    expect(isWindowsPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe(false);
+  });
+
+  it('parses windows major from UA', () => {
+    expect(parseWindowsMajorFromUa('Windows NT 10.0')).toBe(10);
+    expect(parseWindowsMajorFromUa('Windows NT 6.1')).toBe(6);
+  });
+
+  it('tiers windows version', () => {
+    expect(tierForWindows(10, true)).toBe('ok');
+    expect(tierForWindows(6, true)).toBe('warn');
+    expect(tierForWindows(10, false)).toBe('warn');
+  });
+
+  it('tiers windows cpu arch', () => {
+    expect(tierForArchWindows('x86_64')).toBe('ok');
+    expect(tierForArchWindows('arm64')).toBe('ok');
+    expect(tierForArchWindows(null)).toBe('info');
+  });
+
+  it('tiers smartscreen', () => {
+    expect(tierForSmartScreen(true)).toBe('ok');
+    expect(tierForSmartScreen(false)).toBe('info');
   });
 });

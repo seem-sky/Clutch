@@ -2,7 +2,14 @@
 
 import { invoke, isTauri } from '@tauri-apps/api/core';
 
-export type EnvRequirementId = 'macos' | 'arch' | 'disk' | 'network' | 'gatekeeper';
+export type EnvRequirementId =
+  | 'macos'
+  | 'windows'
+  | 'arch'
+  | 'disk'
+  | 'network'
+  | 'gatekeeper'
+  | 'smartscreen';
 export type EnvCheckTier = 'ok' | 'warn' | 'info';
 
 export interface EnvRequirementResult {
@@ -14,6 +21,35 @@ const DISK_MIN_BYTES = 500 * 1024 * 1024;
 
 export function isMacPlatform(userAgent: string): boolean {
   return /Mac|Macintosh/i.test(userAgent);
+}
+
+export function isWindowsPlatform(userAgent: string): boolean {
+  return /Windows NT/i.test(userAgent);
+}
+
+export function parseWindowsMajorFromUa(userAgent: string): number | null {
+  const match = userAgent.match(/Windows NT (\d+)\.(\d+)/i);
+  if (!match) return null;
+  const major = Number.parseInt(match[1] ?? '', 10);
+  if (Number.isNaN(major)) return null;
+  return major >= 10 ? 10 : major;
+}
+
+export function tierForWindows(major: number | null, onWindows: boolean): EnvCheckTier {
+  if (!onWindows) return 'warn';
+  if (major === null) return 'info';
+  return major >= 10 ? 'ok' : 'warn';
+}
+
+export function tierForArchWindows(architecture: string | null | undefined): EnvCheckTier {
+  const arch = architecture?.toLowerCase() ?? '';
+  if (!arch) return 'info';
+  if (arch.includes('arm') || arch === 'x86_64' || arch === 'x86') return 'ok';
+  return 'info';
+}
+
+export function tierForSmartScreen(inApp: boolean): EnvCheckTier {
+  return inApp ? 'ok' : 'info';
 }
 
 export function parseMacOsMajorFromUa(userAgent: string): number | null {
@@ -107,15 +143,20 @@ async function probeInternet(): Promise<boolean> {
 export async function runEnvironmentChecks(inApp: boolean): Promise<EnvRequirementResult[]> {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const onMac = isMacPlatform(ua);
+  const onWindows = isWindowsPlatform(ua);
 
   let macMajor: number | null = parseMacOsMajorFromUa(ua);
+  let windowsMajor: number | null = parseWindowsMajorFromUa(ua);
   let architecture: string | null = await readNativeCpuArch();
 
   if (!architecture && typeof navigator !== 'undefined') {
     const hints = await readPlatformHints();
     const parts = (hints.platformVersion ?? '').split('.');
     const parsed = Number.parseInt(parts[0] ?? '', 10);
-    if (!Number.isNaN(parsed)) macMajor = parsed;
+    if (!Number.isNaN(parsed)) {
+      if (onMac) macMajor = parsed;
+      if (onWindows) windowsMajor = parsed;
+    }
     architecture = hints.architecture;
   }
 
@@ -130,12 +171,28 @@ export async function runEnvironmentChecks(inApp: boolean): Promise<EnvRequireme
   }
 
   const online = await probeInternet();
+  const network = { id: 'network' as const, tier: online ? ('ok' as const) : ('warn' as const) };
+  const disk = { id: 'disk' as const, tier: diskTier };
 
-  return [
-    { id: 'macos', tier: tierForMacOs(macMajor, onMac) },
-    { id: 'arch', tier: tierForArch(architecture, onMac) },
-    { id: 'disk', tier: diskTier },
-    { id: 'network', tier: online ? 'ok' : 'warn' },
-    { id: 'gatekeeper', tier: tierForGatekeeper(inApp) },
-  ];
+  if (onMac) {
+    return [
+      { id: 'macos', tier: tierForMacOs(macMajor, onMac) },
+      { id: 'arch', tier: tierForArch(architecture, onMac) },
+      disk,
+      network,
+      { id: 'gatekeeper', tier: tierForGatekeeper(inApp) },
+    ];
+  }
+
+  if (onWindows) {
+    return [
+      { id: 'windows', tier: tierForWindows(windowsMajor, onWindows) },
+      { id: 'arch', tier: tierForArchWindows(architecture) },
+      disk,
+      network,
+      { id: 'smartscreen', tier: tierForSmartScreen(inApp) },
+    ];
+  }
+
+  return [disk, network];
 }

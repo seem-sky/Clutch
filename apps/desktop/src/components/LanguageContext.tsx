@@ -12,7 +12,7 @@ interface LanguageContextProps {
 const LanguageContext = createContext<LanguageContextProps | undefined>(undefined);
 
 // Chinese UI copy — zh mode shows pure Chinese; en mode shows English keys unchanged.
-const zhTranslations: Record<string, string> = {
+export const zhTranslations: Record<string, string> = {
   // Navigation & Sidebar
   "New Chat": "新建会话",
   "New Chat / Reset": "重置",
@@ -673,6 +673,147 @@ const zhTranslations: Record<string, string> = {
   "CC Switch import failed.": "CC Switch 导入失败。",
   "Remove the saved API key for {provider}?": "移除 {provider} 的已保存 API Key？",
   "Remove {name} from your model list?": "从模型列表中移除 {name}？",
+
+  // Onboarding wizard
+  "Welcome to Clutch": "欢迎使用 Clutch",
+  "Local AI multi-agent orchestration for developers — supervise workflows, not black boxes.":
+    "面向开发者的本地 AI 多智能体编排 — 监督工作流，而非黑盒。",
+  "Environment requirements": "环境要求",
+  "✓ Met  ·  ⚠ Recommendation (you can continue)  ·  ℹ Informational only":
+    "✓ 已满足  ·  ⚠ 建议项（可继续）  ·  ℹ 仅供参考",
+  "Checking environment…": "正在检查环境…",
+  "Yellow items are recommendations only — not blockers. You can continue once Sidecar is ready.":
+    "黄色项仅为建议，不会阻止继续。Sidecar 就绪后即可继续。",
+  "Waiting for Clutch sidecar…": "正在等待 Clutch Sidecar…",
+  "Sidecar ready": "Sidecar 已就绪",
+  "Sidecar not ready": "Sidecar 未就绪",
+  "See INSTALL.md §8 for troubleshooting": "故障排查请参阅 INSTALL.md §8",
+  "Retry": "重试",
+  "Use Clutch.app to complete first-time setup": "请使用 Clutch 桌面应用完成首次设置",
+  "Workspace authorize failed": "工作区授权失败",
+  "Choose your workspace": "选择工作区",
+  "Clutch reads and writes only inside the project folder you authorize.":
+    "Clutch 仅在您授权的项目文件夹内读写。",
+  "Selected": "已选择",
+  "Selecting…": "选择中…",
+  "Connect a cloud model": "连接云端模型",
+  "Onboarding models skip hint": "若已配置本地 CLI，可跳过；否则请连接至少一个云端模型或本地 CLI。",
+  "Enter an API key for this provider": "请输入该提供方的 API Key",
+  "No model available for this provider yet": "该提供方暂无可用模型",
+  "Could not save model configuration": "无法保存模型配置",
+  "Onboarding keychain note": "API Key 将安全保存在系统凭据存储中（macOS 钥匙串 / Windows 凭据管理器）。",
+  "Model connection verified": "模型连接已验证",
+  "Skip for now": "暂时跳过",
+  "Cannot reach Clutch sidecar": "无法连接 Clutch Sidecar",
+  "Sidecar backend error — quit Clutch and reopen the app.":
+    "Sidecar 后端错误 — 请完全退出 Clutch 后重新打开应用。",
+  "Sidecar session expired — quit Clutch and reopen the app.":
+    "Sidecar 会话已过期 — 请完全退出 Clutch 后重新打开应用。",
+  "Connect local CLI tools": "连接本地 CLI 工具",
+  "If you verified a cloud model above, you can skip; otherwise connect at least one CLI.":
+    "若已在上方验证云端模型，可跳过；否则请至少连接一个 CLI。",
+  "No AI command-line tools detected yet": "尚未检测到 AI 命令行工具",
+  "Install at least one recommended tool below (e.g. Claude Code, Ollama, or Aider). After installing in Terminal, click Rescan, then Connect. If you configured a cloud model, you can skip this step after verifying it.":
+    "请安装下方至少一个推荐工具（如 Claude Code、Ollama 或 Aider）。在终端安装后点击「重新扫描」，再点击「连接」。若已配置云端模型，验证后可跳过此步。",
+  "Run a command below in Terminal, then return here and click Rescan.":
+    "在终端运行下方命令，然后返回此处点击「重新扫描」。",
+  "Recommended to install": "推荐安装",
+  "More CLI options": "更多 CLI 选项",
+  "Onboarding no cli installed": "未安装 CLI 时，请先安装上方推荐工具。",
+  "Onboarding ollama no models": "Ollama 已连接但未检测到本地模型 — 请先运行 ollama pull。",
+  "Onboarding agent created": "已自动创建智能体 {name}",
+  "Failed to connect tool": "连接工具失败",
+  "Sidecar unavailable — start the orchestrator": "Sidecar 不可用 — 请启动编排器",
+  "Workflows (Flow)": "工作流（Flow）",
+  "Chain multiple Agents with a visual workflow.": "通过可视化工作流串联多个智能体。",
+  "Where to find it": "入口位置",
+  "Quick setup": "快速设置",
+  "Create a new workflow (or pick a built-in template)": "新建工作流（或选择内置模板）",
+  "Drag nodes onto the canvas and connect them": "将节点拖入画布并连线",
+  "Bind an AI Agent to each task node, then Save": "为每个任务节点绑定 AI 智能体，然后保存",
+  "In chat: Workflow menu → select your flow → send a task":
+    "在对话中：工作流菜单 → 选择流程 → 发送任务",
+  "Single-Agent chat does not need a Flow.": "单智能体对话无需工作流。",
+  "Permission mode": "权限模式",
+  "Only Ask before changes is active today. Other modes are still in development.":
+    "目前仅「变更前询问」可用，其他模式仍在开发中。",
+  "Current default": "当前默认",
+  "In development": "开发中",
+  "Permission onboarding footnote": "完整权限模式选择即将推出，可在设置中调整。",
+  "Ask before changes": "变更前询问",
+  "Ask before file changes.": "修改文件前先询问。",
+  "Edit automatically": "自动编辑",
+  "Edit files automatically.": "自动编辑文件。",
+  "Plan mode": "计划模式",
+  "Plan before editing.": "编辑前先制定计划。",
+  "Full access": "完全访问",
+  "Run with fewer confirmations.": "更少确认步骤运行。",
+  "Ready to launch": "准备启动",
+  "Review your setup, then open the workspace.": "确认配置后打开工作区。",
+  "Active model": "当前模型",
+  "Not configured (CLI path)": "未配置（CLI 路径）",
+  "Execution path": "执行路径",
+  "Permission": "权限",
+  "Default ask (read-only)": "默认询问（只读）",
+  "Default agent": "默认智能体",
+  "Both cloud model and local CLI": "云端模型 + 本地 CLI",
+  "Cloud model": "云端模型",
+  "Local CLI": "本地 CLI",
+  "Keys stored in macOS Keychain": "密钥保存在 macOS 钥匙串",
+  "Keys stored in Windows Credential Manager": "密钥保存在 Windows 凭据管理器",
+  "Full permission mode selection coming soon": "完整权限模式选择即将推出",
+  "Onboarding model or tools required": "请至少配置云端模型或连接一个本地 CLI",
+  "Continue": "继续",
+  "Back": "返回",
+  "Launching…": "正在启动…",
+  "Launch workspace →": "启动工作区 →",
+  "Could not finish onboarding": "无法完成首次设置",
+  "Hide install guide": "隐藏安装指南",
+  "Visit website": "访问网站",
+  "Hide": "隐藏",
+  "Show": "显示",
+
+  // Onboarding environment checks
+  "macOS 14+ recommended": "推荐 macOS 14+",
+  "Your macOS version meets our recommendation.": "您的 macOS 版本符合推荐要求。",
+  "Older macOS detected — you can still use Clutch, but it is less tested on this version.":
+    "检测到较旧 macOS — 仍可使用 Clutch，但该版本测试较少。",
+  "Could not verify macOS version (common on recent Macs). macOS 14+ is recommended.":
+    "无法验证 macOS 版本（新版 Mac 上较常见）。推荐 macOS 14+。",
+  "Windows 10/11 x64 recommended": "推荐 Windows 10/11 x64",
+  "Your Windows version meets our recommendation.": "您的 Windows 版本符合推荐要求。",
+  "Older Windows detected — you can still use Clutch, but it is less tested on this version.":
+    "检测到较旧 Windows — 仍可使用 Clutch，但该版本测试较少。",
+  "Could not verify Windows version. Windows 10/11 x64 is recommended.":
+    "无法验证 Windows 版本。推荐 Windows 10/11 x64。",
+  "64-bit processor recommended": "推荐 64 位处理器",
+  "Your CPU architecture supports local CLI tools and models.":
+    "当前 CPU 架构支持本地 CLI 工具与模型。",
+  "Intel Mac detected — local models may run slower; cloud models and CLI tools work normally.":
+    "检测到 Intel Mac — 本地模型可能较慢；云端模型与 CLI 工具正常。",
+  "Could not detect chip type. Local model speed depends on your hardware.":
+    "无法检测芯片类型。本地模型速度取决于硬件。",
+  "~500 MB disk space for app data": "约 500 MB 应用数据磁盘空间",
+  "Enough storage available for app data.": "存储空间充足。",
+  "Low storage — saving workspace or preferences may fail. Free up ~500 MB.":
+    "存储空间不足 — 保存工作区或偏好可能失败。请释放约 500 MB。",
+  "Could not measure free disk space. Please keep ~500 MB available.":
+    "无法测量可用磁盘空间。请保留约 500 MB。",
+  "Network required for cloud LLM providers": "云端 LLM 需要网络",
+  "Online — you can configure cloud LLM providers.": "已联网 — 可配置云端 LLM 提供方。",
+  "Offline or no internet — skip cloud models and use a local CLI instead.":
+    "离线或无网络 — 请跳过云端模型，改用本地 CLI。",
+  "Network status unknown.": "网络状态未知。",
+  "Unsigned DMG: allow in System Settings if macOS blocks launch":
+    "未签名 DMG：若 macOS 阻止启动，请在系统设置中允许",
+  "Clutch is running — Gatekeeper step passed.": "Clutch 正在运行 — Gatekeeper 检查已通过。",
+  "Install from Clutch.app. If macOS blocks launch, see INSTALL.md.":
+    "请从 Clutch.app 安装。若 macOS 阻止启动，请参阅 INSTALL.md。",
+  "Unsigned installer: allow in SmartScreen if Windows blocks launch":
+    "未签名安装包：若 Windows SmartScreen 提示，请选择仍要运行",
+  "Clutch is running — SmartScreen step passed.": "Clutch 正在运行 — SmartScreen 检查已通过。",
+  "Install from the official installer. If SmartScreen blocks launch, see INSTALL.md.":
+    "请从官方安装包安装。若 SmartScreen 拦截，请参阅 INSTALL.md。",
 };
 
 
