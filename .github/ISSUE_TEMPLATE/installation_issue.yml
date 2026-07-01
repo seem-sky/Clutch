@@ -14,6 +14,8 @@ body:
       label: Installation method
       options:
         - DMG download
+        - Windows NSIS (.exe)
+        - Windows MSI
         - From-source (README)
         - pnpm tauri build
         - Sidecar only

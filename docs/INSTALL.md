@@ -21,8 +21,10 @@
 
 ## 2. 未签名应用说明（必读 · T1）
 
-> **免责：** 当前 Clutch **没有 Apple 开发者签名与公证**（开源初期策略，见 D31）。  
+> **macOS 免责：** 当前 Clutch **没有 Apple 开发者签名与公证**（开源初期策略，见 D31）。  
 > 若提示「**无法验证开发者**」或「**Clutch 已损坏，无法打开**」——**这是 macOS Gatekeeper 对未签名应用的正常行为，不是恶意软件，也不是 DMG 下载损坏。**
+
+> **Windows 免责：** 当前安装包 **没有 Windows Authenticode 代码签名**。SmartScreen 可能提示「未知发布者」——**这是未签名开源桌面应用的常见现象，不是恶意软件。** 详见 [§4b Windows SmartScreen](#4b-windows-首次打开smartscreen)。
 
 请先完成下方 §3 再使用应用。
 
@@ -31,14 +33,25 @@
 ## 3. 下载与安装
 
 1. 打开 [GitHub Releases](https://github.com/fancy1108/Clutch/releases)
-2. 下载最新 **`Clutch_*_aarch64.dmg`**（Apple Silicon）或对应架构的 DMG
-3. 打开 DMG，将 **Clutch** 拖入 **Applications**
+2. 按平台下载对应安装包（见下方 macOS / Windows）
+3. 可选：校验 SHA-256（macOS 用 `SHA256SUMS.txt`，Windows 用 `SHA256SUMS-windows.txt`）
 
-当前发布包为**未签名**构建（见 [`memory/DECISIONS.md`](../memory/DECISIONS.md) **D31**）。获得 Apple Developer 账号后可升级为签名/公证版本（OSR-11）。
+当前发布包为**未签名**构建（见 [`memory/DECISIONS.md`](../memory/DECISIONS.md) **D31**）。获得 Apple / Microsoft 代码签名后可消除 Gatekeeper / SmartScreen 警告（OSR-11）。
+
+### macOS
+
+1. 下载 **`Clutch_*_aarch64.dmg`**（Apple Silicon）或对应架构的 DMG
+2. 打开 DMG，将 **Clutch** 拖入 **Applications**
+3. 首次打开见 [§4 Gatekeeper](#4-首次打开gatekeeper)
 
 ### Windows
 
-下载 `Clutch_*_x64-setup.exe`（推荐）或 `Clutch_*_x64_en-US.msi` 并按向导安装。当前安装包未进行 Windows 代码签名；SmartScreen 提示“未知发布者”时，请先核对下载来源和 SHA-256，再选择“更多信息 → 仍要运行”。安装后从开始菜单启动 Clutch。
+1. 下载 **`Clutch_*_x64-setup.exe`**（NSIS 向导，**推荐**）或 **`Clutch_*_x64_en-US.msi`**
+2. 若 SmartScreen 拦截，见 [§4b SmartScreen](#4b-windows-首次打开smartscreen)
+3. 按向导完成安装；从 **开始菜单 → Clutch** 启动
+4. 默认安装路径：`C:\Program Files\Clutch\`；本地数据：`%APPDATA%\clutch\`
+
+**WebView2：** Clutch 需要 Microsoft Edge WebView2 运行时。Windows 10 21H2+ / Windows 11 通常已预装。若启动后窗口空白，请安装 [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 后重试。
 
 ---
 
@@ -62,14 +75,41 @@ xattr -cr /Applications/Clutch.app && open -a Clutch
 
 ---
 
+## 4b. Windows 首次打开（SmartScreen）
+
+Windows 可能提示「**Windows 已保护你的电脑**」或「**未知发布者**」。**均属正常现象。**
+
+**推荐步骤：**
+
+1. 确认从 [GitHub Releases](https://github.com/fancy1108/Clutch/releases) 官方页面下载，并对照 `SHA256SUMS-windows.txt` 校验哈希（可选）
+2. 双击 `Clutch_*_x64-setup.exe` 或 `.msi`
+3. SmartScreen 弹出时 → **更多信息** → **仍要运行**（Run anyway）
+4. 完成安装向导 → **开始菜单** 搜索 **Clutch** 并启动
+
+**PowerShell 校验哈希（可选）：**
+
+```powershell
+Get-FileHash .\Clutch_*-setup.exe -Algorithm SHA256
+```
+
+---
+
 ## 5. 验证 Sidecar 已就绪
 
 打包版 Sidecar 监听 **`127.0.0.1:8123`**（仅本机，不对外网开放）。
 
 启动 Clutch 后约 **5 秒内**执行：
 
+**macOS / Git Bash：**
+
 ```bash
 curl -s http://127.0.0.1:8123/health
+```
+
+**Windows PowerShell：**
+
+```powershell
+curl.exe -s http://127.0.0.1:8123/health
 ```
 
 期望输出：
@@ -135,9 +175,12 @@ curl -sX POST http://localhost:8124/api/preferences/onboarding-complete
 
 | 现象 | 处理 |
 |------|------|
-| 无法打开 / 已损坏 | 使用 §4 Gatekeeper 步骤；确认 DMG 与芯片架构匹配 |
-| 升级时「**Clutch 正在使用中**」 | 见 [§10 升级](#10-升级)：`Cmd+Q` 完全退出 → 活动监视器结束 `Clutch` / `orchestrator` 后再拖入 Applications |
-| `curl` 健康检查失败 | 完全退出 Clutch 后重开；检查 8123 端口是否被占用：`lsof -iTCP:8123 -sTCP:LISTEN` |
+| 无法打开 / 已损坏 (macOS) | 使用 §4 Gatekeeper 步骤；确认 DMG 与芯片架构匹配 |
+| SmartScreen 拦截 (Windows) | 使用 §4b 步骤；确认 Release 来源与 SHA-256 |
+| 窗口空白 (Windows) | 安装 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) |
+| 升级时「**Clutch 正在使用中**」 (macOS) | 见 [§10 升级](#10-升级)：`Cmd+Q` 完全退出 → 活动监视器结束 `Clutch` / `orchestrator` 后再拖入 Applications |
+| 升级时安装程序提示应用正在运行 (Windows) | 见 [§10 Windows 升级](#windows-升级) |
+| `curl` 健康检查失败 | 完全退出 Clutch 后重开；macOS：`lsof -iTCP:8123 -sTCP:LISTEN`；Windows：`Test-NetConnection 127.0.0.1 -Port 8123` |
 | 文件夹选择器无响应 | 必须使用 **Clutch.app**，不要用浏览器单独打开 `pnpm dev` |
 | API Key 无效 | Settings → Models 检查 Key；确认 Provider 端点可达 |
 | CLI 未连接 | Settings → Tools → Rescan；确认 CLI 在终端 `PATH` 中可用 |
@@ -190,12 +233,29 @@ macOS **不允许在应用仍在运行时替换** `/Applications/Clutch.app`。C
 killall Clutch 2>/dev/null; pkill -f "/Applications/Clutch.app/Contents/MacOS/orchestrator"
 ```
 
-维护者发版：打 tag `v1.0.0`（或后续 `v1.x.x`）触发 [`.github/workflows/release.yml`](../.github/workflows/release.yml) 自动构建并上传 DMG；发版前会跑 **gitleaks** 与 [`scripts/release-preflight.sh`](../scripts/release-preflight.sh)（禁止把 `models.json`、`.env` 等打进仓库或 DMG）。
+维护者发版：打 tag `v1.x.x` 触发 [`.github/workflows/release.yml`](../.github/workflows/release.yml) 自动构建并上传 **macOS DMG** 与 **Windows NSIS/MSI**；发版前会跑 **gitleaks** 与 [`scripts/release-preflight.sh`](../scripts/release-preflight.sh)。
 
-同版本重打 DMG：在 GitHub Actions 手动运行 **Release** workflow，填写已有 tag（如 `v1.0.0`），会覆盖上传同名 DMG 附件。
+同版本重打安装包：在 GitHub Actions 手动运行 **Release** workflow，填写已有 tag，会覆盖上传同名附件。
 
 下载后校验（可选）：
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt
+shasum -a 256 -c SHA256SUMS.txt          # macOS DMG
 ```
+
+```powershell
+Get-FileHash .\Clutch_*-setup.exe -Algorithm SHA256   # 对照 SHA256SUMS-windows.txt
+```
+
+### Windows 升级
+
+1. 从 [Releases](https://github.com/fancy1108/Clutch/releases) 下载新版本 `.exe` 或 `.msi`
+2. **先完全退出 Clutch**（见下方）
+3. 运行新安装包覆盖旧版
+4. 从开始菜单启动；`%APPDATA%\clutch\` 数据通常保留
+
+**若安装程序提示 Clutch 正在运行：**
+
+1. 关闭 Clutch 窗口 → 系统托盘或任务栏确认已退出
+2. 打开 **任务管理器** → 结束 **Clutch** 与 **orchestrator** 进程
+3. 等待 3～5 秒后重新运行安装包

@@ -160,7 +160,11 @@ pnpm install
 
 ### Windows 安装
 
-下载 `Clutch_*_x64-setup.exe`（向导安装）或 `Clutch_*_x64_en-US.msi`。当前构建未进行 Windows 代码签名；若 SmartScreen 提示未知发布者，请确认安装包来源与 SHA-256 后选择继续。应用安装到 `C:\Program Files\Clutch`，数据保存在 `%APPDATA%\clutch`，API Key 使用 Windows 凭据管理器。
+从 [GitHub Releases](https://github.com/fancy1108/Clutch/releases) 下载 **`Clutch_*_x64-setup.exe`**（推荐）或 **`Clutch_*_x64_en-US.msi`**。
+
+> **未签名安装包：** 当前构建无 Windows 代码签名。SmartScreen 提示「未知发布者」时，请核对 Release 来源与 `SHA256SUMS-windows.txt`，再选择 **更多信息 → 仍要运行**。详见 [`docs/INSTALL.md`](./docs/INSTALL.md) §4b。
+
+安装后从 **开始菜单 → Clutch** 启动。数据保存在 `%APPDATA%\clutch\`；API Key 使用 Windows 凭据管理器（服务名 `com.clutch.app`）。
 
 ### 从源码构建（开发者）
 

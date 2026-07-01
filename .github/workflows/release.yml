@@ -1,5 +1,5 @@
-# Build unsigned macOS DMG on version tags and attach to GitHub Release.
-# OSR-12 · signing (OSR-11) deferred per DECISIONS D31.
+# Build unsigned macOS DMG + Windows installers on version tags and attach to GitHub Release.
+# OSR-12 / OSR-19 · signing (OSR-11) deferred per DECISIONS D31.
 name: Release
 
 on:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing release tag to attach rebuilt DMG (e.g. v1.0.0)"
+        description: "Existing release tag to attach rebuilt assets (e.g. v1.0.0)"
         required: true
         type: string
 
@@ -78,18 +78,25 @@ jobs:
         working-directory: apps/desktop
         run: pnpm tauri build
 
-      - name: SHA256 checksums
+      - name: SHA256 checksums (macOS)
         run: |
           cd apps/desktop/src-tauri/target/release/bundle/dmg
           shasum -a 256 *.dmg > SHA256SUMS.txt
           cat SHA256SUMS.txt
+
+      - name: Compose release body
+        if: github.event_name == 'push'
+        run: |
+          cat .github/RELEASE_GATEKEEPER_NOTICE.md > .github/RELEASE_BODY.md
+          printf '\n\n---\n\n' >> .github/RELEASE_BODY.md
+          cat .github/RELEASE_SMARTSCREEN_NOTICE.md >> .github/RELEASE_BODY.md
 
       - name: Upload release assets (new tag)
         if: github.event_name == 'push'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
-          body_path: .github/RELEASE_GATEKEEPER_NOTICE.md
+          body_path: .github/RELEASE_BODY.md
           generate_release_notes: true
           files: |
             apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
@@ -103,3 +110,73 @@ jobs:
           files: |
             apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
             apps/desktop/src-tauri/target/release/bundle/dmg/SHA256SUMS.txt
+
+  build-windows-installers:
+    name: Build & upload Windows installers
+    needs: preflight
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag || github.ref }}
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        env:
+          UV_PYTHON_PREFERENCE: only-managed
+        shell: bash
+        run: |
+          uv python install 3.11
+          pnpm install --frozen-lockfile
+          cd services/orchestrator && uv sync --extra dev
+
+      - name: Release preflight (Windows)
+        env:
+          CLUTCH_RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag || github.ref_name }}
+        shell: bash
+        run: ./scripts/release-preflight.sh
+
+      - name: Build Windows installers
+        working-directory: apps/desktop
+        run: pnpm tauri build
+
+      - name: SHA256 checksums (Windows)
+        shell: bash
+        run: |
+          cd apps/desktop/src-tauri/target/release/bundle
+          shasum -a 256 nsis/*-setup.exe msi/*.msi > SHA256SUMS-windows.txt
+          cat SHA256SUMS-windows.txt
+
+      - name: Upload release assets (new tag)
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+            apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+            apps/desktop/src-tauri/target/release/bundle/SHA256SUMS-windows.txt
+
+      - name: Upload release assets (rebuild existing tag)
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.event.inputs.release_tag }}
+          files: |
+            apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+            apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+            apps/desktop/src-tauri/target/release/bundle/SHA256SUMS-windows.txt

@@ -1,0 +1,14 @@
+{
+  "change": "windows-installer-ux",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "2c93454c7c1891150812af5cc828afe29a32315de3de26f9e1e1b547ec0e5ca3",
+  "files": [
+    { "path": "openspec/changes/windows-installer-ux/proposal.md", "sha256": "b9b2b9852989e7ab00b865e60d3ee1cc06cd6d9012466b9d5f8376898a0f8412" },
+    { "path": "openspec/changes/windows-installer-ux/design.md", "sha256": "330baee151bdac26a2b13f240327f8298e6c837f09803f5f6aa7c2d89179623d" },
+    { "path": "openspec/changes/windows-installer-ux/tasks.md", "sha256": "d0a3c8cdb77e4844759730dc91e5d495de279e55c4fd51ae612b1767b41d76f4" },
+    { "path": "openspec/changes/windows-installer-ux/specs/windows-installer-ux/spec.md", "sha256": "801d44be06549245bdd73a793579cb41cd38285cd42d55e2af38d9b47689a66f" }
+  ]
+}

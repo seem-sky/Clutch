@@ -35,3 +35,4 @@ jobs:
           path: |
             apps/desktop/src-tauri/target/release/bundle/msi/*.msi
             apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+          # Paths match release.yml build-windows-installers upload globs

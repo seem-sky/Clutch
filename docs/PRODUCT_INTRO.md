@@ -201,6 +201,8 @@ pnpm tauri build
 ```
 编译成功后，生产版自动内嵌 Sidecar Python 运行环境，并按当前平台输出 `.dmg`、`.msi` 或 NSIS `.exe` 安装包。
 
+**GitHub Release（tag `v*`）：** [`.github/workflows/release.yml`](../.github/workflows/release.yml) 并行构建并上传 macOS DMG 与 Windows NSIS/MSI（含 SHA256 校验文件）。Release 说明合并 macOS Gatekeeper 与 Windows SmartScreen 指引（见 `.github/RELEASE_GATEKEEPER_NOTICE.md` 与 `RELEASE_SMARTSCREEN_NOTICE.md`）。
+
 ---
 
 *本文档基于最新的前后端实现编写。关联架构设计详述见 [系统架构文档](./ARCHITECTURE.md)；文件定位见 [FILEMAP.md](../memory/FILEMAP.md)。*
