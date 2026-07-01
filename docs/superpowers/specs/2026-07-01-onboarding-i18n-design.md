@@ -2,6 +2,8 @@
 comet_change: onboarding-i18n
 role: technical-design
 canonical_spec: openspec
+archived-with: 2026-07-01-onboarding-i18n
+status: final
 ---
 
 # Onboarding i18n — 技术设计

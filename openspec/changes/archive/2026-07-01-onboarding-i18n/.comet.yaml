@@ -16,6 +16,6 @@ verification_report: docs/superpowers/reports/2026-07-01-onboarding-i18n-verify.
 branch_status: handled
 created_at: 2026-07-01
 verified_at: 2026-07-01
-archived: false
+archived: true
 handoff_context: openspec/changes/onboarding-i18n/.comet/handoff/design-context.json
 handoff_hash: de5ba54302d68cae77038970481d5e9c5b3a0854ac3067bc4e4513ad37ac402f

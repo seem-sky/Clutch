@@ -2,6 +2,7 @@
 change: onboarding-i18n
 design-doc: docs/superpowers/specs/2026-07-01-onboarding-i18n-design.md
 base-ref: a5f936c40c583988cfa75dabeb1c419a202b1fab
+archived-with: 2026-07-01-onboarding-i18n
 ---
 
 # Onboarding i18n 实现计划
@@ -14,6 +15,7 @@ base-ref: a5f936c40c583988cfa75dabeb1c419a202b1fab
 
 **技术栈：** React 19 · Vitest · 现有 `LanguageContext`
 
+archived-with: 2026-07-01-onboarding-i18n
 ---
 
 ## 文件结构
@@ -28,6 +30,7 @@ base-ref: a5f936c40c583988cfa75dabeb1c419a202b1fab
 | `apps/desktop/src/components/onboarding/steps/ReadyStep.tsx` | 凭据管理器平台文案 |
 | `apps/desktop/src/components/onboarding/steps/ModelsStep.tsx` | 使用中性 Sidecar 错误键 |
 
+archived-with: 2026-07-01-onboarding-i18n
 ---
 
 ### 任务 1：键清单与失败测试
@@ -62,6 +65,7 @@ base-ref: a5f936c40c583988cfa75dabeb1c419a202b1fab
 - [x] **步骤 4**：PRODUCT_INTRO 已更新
 - [x] **步骤 5–6**：tasks 已勾选，待 commit
 
+archived-with: 2026-07-01-onboarding-i18n
 ---
 
 ## 验证命令
