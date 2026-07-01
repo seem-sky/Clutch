@@ -1,5 +1,5 @@
 workflow: full
-phase: verify
+phase: archive
 context_compression: off
 build_mode: executing-plans
 build_pause: null
@@ -11,11 +11,11 @@ auto_transition: true
 base_ref: a5f936c40c583988cfa75dabeb1c419a202b1fab
 design_doc: docs/superpowers/specs/2026-07-01-onboarding-i18n-design.md
 plan: docs/superpowers/plans/2026-07-01-onboarding-i18n.md
-verify_result: pending
+verify_result: pass
 verification_report: docs/superpowers/reports/2026-07-01-onboarding-i18n-verify.md
-branch_status: pending
+branch_status: handled
 created_at: 2026-07-01
-verified_at: null
+verified_at: 2026-07-01
 archived: false
 handoff_context: openspec/changes/onboarding-i18n/.comet/handoff/design-context.json
 handoff_hash: de5ba54302d68cae77038970481d5e9c5b3a0854ac3067bc4e4513ad37ac402f
